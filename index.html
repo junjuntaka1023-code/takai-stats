@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8">
+<title>髙井隼平スタッツ</title>
+<meta name="claude:search" content="ハンドボール選手1人専用の試合記録・分析アプリ。シュートやセーブをタップで記録し、コース別・位置別の成功率、試合ごとの推移、動画メモ、作戦盤を見る。赤と白のゴールを大きく描いた画面。Handball personal stats tracker, shot chart, goalkeeper save chart, tactics board.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="髙井スタッツ"><meta name="theme-color" content="#a80f24">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Zen+Kaku+Gothic+New:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#171112);--ink:light-dark(#1d1516,#f7efee);--sub:light-dark(#695a5c,#baa9a9);--line:light-dark(#dfd5d4,#443637);--soft:light-dark(#f6f0ee,#251b1c);--red:light-dark(#c5152c,#ea4a57);--deep:light-dark(#a80f24,#7d1020);--ball:#ffc933;--court:light-dark(#f3c9a4,#5b3a2a);--area:light-dark(#e89f72,#7d4a33);--mark:light-dark(#fff,#f0ddd0);--blue:light-dark(#1657a8,#7db2f5)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Zen Kaku Gothic New","Hiragino Sans",sans-serif;overflow-x:clip;padding-bottom:84px}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(30px,7vw,46px);line-height:1.1;font-weight:900}h2{font-size:22px;font-weight:900;line-height:1.25;margin:32px 0 12px}h3{font-size:16px;margin:20px 0 8px}
+.w{max-width:1040px;margin:auto;padding:0 16px}
+.n{font-family:"Barlow Condensed","Zen Kaku Gothic New",sans-serif;font-weight:700;font-variant-numeric:tabular-nums;line-height:1}
+.sub{color:var(--sub);font-size:14px}
+button,input,select,textarea{font:inherit;color:inherit}
+button,.btn{min-height:44px;border:1.5px solid var(--line);background:var(--bg);border-radius:8px;padding:8px 14px;font-weight:700;cursor:pointer;text-decoration:none;color:var(--ink);display:inline-flex;align-items:center;justify-content:center;gap:6px}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.pri{background:var(--deep);border-color:var(--deep);color:#fff}
+.on,button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.plain{border-color:transparent;background:none;color:var(--red);padding-inline:6px}
+input,select,textarea{width:100%;min-height:44px;border:1.5px solid var(--line);border-radius:8px;background:var(--bg);padding:8px 10px;font-size:16px}
+label{display:block;font-size:14px;font-weight:700}label>*{margin-top:4px;font-weight:400}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.sp{justify-content:space-between}
+.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+nav{position:fixed;z-index:5;inset:auto 0 0;background:var(--bg);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px)}
+nav div{display:grid;grid-template-columns:repeat(5,1fr);max-width:640px;margin:auto}
+nav a{padding:17px 0;text-align:center;text-decoration:none;color:var(--sub);font-weight:700;font-size:14px;border-top:3px solid transparent;margin-top:-1px}nav a[aria-current]{color:var(--red);border-color:var(--red)}
+.hero{background:var(--deep);color:#fff}.hero .w{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:24px;align-items:center;padding-block:28px}
+.hero .sub{color:#ffdcdc}.hero .big{font-size:clamp(76px,17vw,136px)}.hero .pri{background:var(--ball);border-color:var(--ball);color:#1d1516;margin-top:16px}
+.hero .goalw{color:#fff}
+.list{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}.list li{border-bottom:1px solid var(--line)}
+.m{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;padding:13px 0;color:inherit;text-decoration:none;align-items:center}.m .n{font-size:28px}
+.kpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(92px,1fr));gap:16px 12px;padding:18px 0;border-block:1px solid var(--line)}.kpi .n{font-size:40px}.kpi span{display:block;font-size:14px;color:var(--sub)}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:0 32px}
+svg{display:block;width:100%;height:auto}svg text{font-family:"Barlow Condensed","Zen Kaku Gothic New",sans-serif;font-weight:700}
+.bar{display:grid;grid-template-columns:7em minmax(0,1fr) 6.5em;gap:10px;align-items:center;padding:6px 0;font-size:15px}.bar i{display:block;height:14px;background:var(--soft)}.bar i b{display:block;height:100%;background:var(--red)}.bar .n{text-align:right;font-size:18px}
+.score{background:var(--deep);color:#fff}.score .w{padding-block:12px 16px}.score button{background:transparent;color:#fff;border-color:#ffffff80}
+.sb{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:8px;text-align:center;align-items:center}.sb .n{font-size:58px}.sb .clk{font-size:38px;border:0;padding:4px 8px}
+.act{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.act button{min-height:58px;padding:4px;font-size:15px;line-height:1.25}.act.q{grid-template-columns:repeat(2,1fr)}.act .g{background:var(--deep);color:#fff;border-color:var(--deep)}.act .s{background:var(--blue);color:var(--bg);border-color:var(--blue)}
+.chips{display:flex;gap:6px;overflow-x:auto;margin-bottom:8px;padding:4px 3px}.chips{scrollbar-width:none}.chips button{flex:none}
+.log button{width:100%;justify-content:flex-start;border:0;border-radius:0;font-weight:500;text-align:left;min-height:50px;padding:6px 0;gap:12px}.log .n{font-size:19px;color:var(--sub);flex:none;width:4.4em}
+.empty{padding:22px 0;color:var(--sub);max-width:36em}
+dialog{border:0;padding:0;width:min(100%,560px);max-width:100%;max-height:92%;margin:auto auto 0;background:var(--bg);color:var(--ink);border-radius:16px 16px 0 0}dialog::backdrop{background:#0009}dialog>div{padding:16px 16px 24px}
+@media(min-width:700px){dialog{margin:auto;border-radius:16px}}
+.z{cursor:pointer}.del{color:var(--red)}
+video{width:100%;max-height:56vh;background:#000;display:block;border-radius:8px}
+#vid{padding-top:14px}
+#st{font-size:13px;color:var(--sub);text-align:center;padding:24px 16px}
+#bd{touch-action:none;user-select:none;-webkit-user-select:none;max-width:680px;margin:12px auto}
+@media(max-width:600px){.hero .w{grid-template-columns:1fr;gap:16px;padding-block:22px}.hero .goalw{order:-1}.hero .big{font-size:84px}.bar{grid-template-columns:5.6em minmax(0,1fr) 5.8em}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+</style></head><body>
+<div id="top"></div>
+<div id="vid" class="w" hidden><video id="v" controls playsinline></video><div class="row" style="margin-top:8px"><button data-a="sync" data-v="1">今の場面＝前半開始</button><button data-a="sync" data-v="2">今の場面＝後半開始</button><button data-a="vx">動画を閉じる</button></div><p class="sub" id="vs"></p></div>
+<main id="main" class="w"></main>
+<p id="st" role="status">読み込み中</p>
+<nav aria-label="メインメニュー"><div><a href="#home">ホーム</a><a href="#matches">試合</a><a href="#stats">分析</a><a href="#board">作戦盤</a><a href="#me">マイデータ</a></div></nav>
+<dialog id="dlg" aria-label="記録の詳細"><div id="sheet"></div></dialog>
+<script>
+{
+const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const mmss=s=>{s=Math.max(0,Math.round(s||0));return String(s/60|0).padStart(2,'0')+':'+String(s%60).padStart(2,'0')};
+const toS=x=>{const p=String(x).replace('：',':').split(':').map(Number);return p.some(isNaN)?null:p.length>1?p[0]*60+p[1]:p[0]*60};
+const pct=(a,b)=>b?Math.round(a/b*100)+'%':'–';
+const T={goal:'ゴール',saved:'シュート 止められた',out:'シュート 枠外',blocked:'シュート ブロックされた',sv:'セーブ',ga:'失点',gout:'相手シュート 枠外',as:'アシスト',p7:'7m獲得',steal:'パスカット',block:'ブロック',loose:'ルーズボール',to:'ミス',ffo:'フリースロー獲得',ffc:'フリースローを与えた',g7:'7mを与えた',yel:'警告',two:'2分退場',red:'失格'};
+const SH=['goal','saved','out','blocked'],GK=['sv','ga','gout'],isS=k=>SH.includes(k),isG=k=>GK.includes(k);
+const F=['速攻','クイックスタート','セットOF','数的優位','数的不利'],PL=['左サイド','左45','センター','右45','右サイド','6m付近','7m'],PS=['左サイド','左45','センター','右45','右サイド','ピボット','GK'],OUT=['左','上','右','ポスト・バー'];
+/* ---------- 保存 ---------- */
+const KEY='takai-stats-v1';let S={matches:{},plays:{},profile:{}},dirty={},db=null,busy=false,stale=false,online=false;
+try{const o=JSON.parse(localStorage.getItem(KEY)||'{}');if(o.S)S=Object.assign(S,o.S);dirty=o.dirty||{}}catch(e){}
+const keep=()=>{try{localStorage.setItem(KEY,JSON.stringify({S,dirty}));return true}catch(e){return false}};
+const inC=!!window.claude,app=matchMedia('(display-mode: standalone)').matches||navigator.standalone,ios=/iPhone|iPad|Macintosh/.test(navigator.userAgent)&&'ontouchend' in document;
+const status=()=>{if(!inC){$('st').textContent='記録はこの端末の中だけに保存されます。ときどきマイデータからバックアップを書き出してください。';return}const n=Object.keys(dirty).length;$('st').textContent=online?(n?'クラウドに保存中（残り'+n+'件）':'クラウドに保存済み。ほかの端末でも同じ記録が開けます。'):'この端末に保存しています。つながり次第、クラウドにも保存します。'};
+function save(c,id,d){if(d){d.u=Date.now();S[c][id]=d}else delete S[c][id];dirty[c+'/'+id]=Date.now();if(!keep()&&!db)$('st').textContent='保存できませんでした。マイデータから書き出してください。';status();flush()}
+async function flush(){if(busy||!db)return;busy=true;try{let k;while((k=Object.keys(dirty)[0])){const at=dirty[k],[c,id]=k.split('/'),d=S[c][id];
+ if(d)await db.doc(k).set(JSON.parse(JSON.stringify(d)));else await db.doc(k).delete();if(dirty[k]===at)delete dirty[k];keep()}online=true}catch(e){online=false;setTimeout(flush,15000)}busy=false;status()}
+addEventListener('online',flush);
+async function boot(){status();if(!inC){navigator.storage?.persist?.().catch(()=>{});if('serviceWorker' in navigator&&/^(https:|http:\/\/localhost)/.test(location.href))navigator.serviceWorker.register('sw.js').catch(()=>{});return}try{db=await window.claude?.use('db')}catch(e){}if(!db){status();return}
+ for(const c of['matches','plays','profile'])db.collection(c).onSnapshot(q=>{if(q.metadata?.fromCache)return;const seen={};
+  q.docs.forEach(x=>{const d=x.data(),k=c+'/'+x.id;seen[x.id]=1;if(k in dirty&&(!S[c][x.id]||S[c][x.id].u>=(d.u||0)))return;delete dirty[k];S[c][x.id]=JSON.parse(JSON.stringify(d))});
+  for(const id in S[c])if(!seen[id]&&!(c+'/'+id in dirty))delete S[c][id];online=true;keep();status();soft();flush()},()=>{online=false;status()})}
+const soft=()=>{const a=document.activeElement;if($('dlg').open||route()[0]==='board'||a&&/INPUT|SELECT|TEXTAREA/.test(a.tagName))stale=true;else draw()};
+addEventListener('focusout',()=>setTimeout(()=>{if(stale){stale=false;soft()}},300));
+/* ---------- 集計 ---------- */
+const me=()=>S.profile.me||{name:'髙井隼平'},ms=()=>Object.values(S.matches).sort((a,b)=>(b.date+b.id).localeCompare(a.date+a.id));
+const evs=m=>Object.values(m.ev||{}).sort((a,b)=>a.h-b.h||a.t-b.t);
+const role=()=>UI.role||me().role||'cp';
+function place(e){if(e.p7)return'7m';if(e.x==null)return null;const dx=e.x<85?e.x-85:e.x>115?e.x-115:0,d=Math.hypot(dx,e.y),a=Math.atan2(e.x-100,e.y)*57.3;
+ if(Math.abs(a)>58)return a<0?'左サイド':'右サイド';if(d<82)return'6m付近';return a<-17?'左45':a>17?'右45':'センター'}
+const calc=(E,g)=>{const s=E.filter(e=>g?e.k==='sv'||e.k==='ga':isS(e.k));return{s,n:s.length,w:s.filter(e=>e.k===(g?'sv':'goal')).length}};
+const cnt=(E,k)=>E.filter(e=>e.k===k).length;
+/* ---------- 図 ---------- */
+function goal(E,g,o={}){const c=calc(E,g).s;let r='';for(let i=0;i<9;i++){const x=18+(i%3)*88,y=18+(i/3|0)*54,a=c.filter(e=>e.z===i),w=a.filter(e=>e.k===(g?'sv':'goal')).length,q=a.length?w/a.length:0;
+ r+=`<g ${o.pick?`class="z" data-a="z" data-v="${i}" role="button" tabindex="0" aria-label="${['左上','上','右上','左','中央','右','左下','下','右下'][i]}"`:''}><rect x="${x}" y="${y}" width="88" height="54" fill="${o.sel===i?'var(--ball)':a.length?`color-mix(in srgb,var(--ball) ${Math.round(q*100)}%,${o.hero?'#8d0c1e':'var(--soft)'})`:'transparent'}" stroke="currentColor" stroke-opacity=".28"/>${a.length&&!o.pick?`<text x="${x+44}" y="${y+27}" text-anchor="middle" font-size="22" fill="${q>.45?'#1d1516':'currentColor'}">${pct(w,a.length)}</text><text x="${x+44}" y="${y+44}" text-anchor="middle" font-size="14" fill="${q>.45?'#1d1516':'currentColor'}">${w}/${a.length}</text>`:''}</g>`}
+ const post='M12 186V12H288V186';return `<svg viewBox="0 0 300 190" role="img" aria-label="コース別${g?'セーブ率':'成功率'}">${o.hero&&!c.length?Array.from({length:17},(_,i)=>`<path d="M${18+i*16.5} 18V180" stroke="#fff" stroke-opacity=".22"/>`).join('')+Array.from({length:10},(_,i)=>`<path d="M18 ${18+i*18}H282" stroke="#fff" stroke-opacity=".22"/>`).join('')+'<circle cx="226" cy="52" r="17" fill="#ffc933"/><path d="M226 45l7 5-3 8h-8l-3-8zM226 45v-10M233 50l9-3M230 58l6 8M222 58l-6 8M219 50l-9-3" fill="#a80f24" stroke="#a80f24" stroke-width="1.6"/>':''}${r}<path d="${post}" fill="none" stroke="${o.hero?'#5e0713':'#c5152c'}" stroke-width="12"/><path d="${post}" fill="none" stroke="#fff" stroke-width="10" stroke-dasharray="18 18"/></svg>`}
+const COURT='<rect width="200" height="140" fill="var(--court)"/><path d="M25 0A60 60 0 0 0 85 60H115A60 60 0 0 0 175 0Z" fill="var(--area)" stroke="var(--mark)" stroke-width="1.4"/><path d="M0 29.6A90 90 0 0 0 85 90H115A90 90 0 0 0 200 29.6" fill="none" stroke="var(--mark)" stroke-width="1.2" stroke-dasharray="5 4"/><path d="M95 70H105M98 40H102" stroke="var(--mark)" stroke-width="1.4"/><path d="M85 1.5H115" stroke="#c5152c" stroke-width="3"/>';
+function court(E,g,o={}){const c=calc(E,g).s.filter(e=>e.x!=null||e.p7);return `<svg viewBox="0 0 200 140" ${o.pick?'class="z" data-a="xy" ':''}role="img" aria-label="シュートを打った位置">${COURT}${c.map(e=>{const x=e.p7?100:e.x,y=e.p7?70:e.y;return e.k===(g?'sv':'goal')||o.pick?`<circle cx="${+x}" cy="${+y}" r="3.6" fill="var(--ball)" stroke="#1d1516"/>`:`<path d="M${x-3} ${y-3}l6 6m0-6l-6 6" stroke="var(--ink)" stroke-width="1.8"/>`}).join('')}</svg>`}
+const bars=(a,g)=>{const r=a.map(([l,E])=>[l,calc(E,g)]).filter(x=>x[1].n);return r.length?r.map(([l,c])=>`<div class="bar"><span>${esc(l)}</span><i><b style="width:${c.w/c.n*100}%"></b></i><span class="n">${pct(c.w,c.n)}　${c.w}/${c.n}</span></div>`).join(''):'<p class="empty">この条件の記録はまだありません。</p>'};
+function report(E,g,M){const c=calc(E,g),on7=E.filter(e=>e.p7),fl=E.filter(e=>!e.p7),c7=calc(on7,g);
+ const k=g?[['セーブ率',pct(c.w,c.n)],['セーブ',c.w],['失点',c.n-c.w],['7mセーブ',c7.w+'/'+c7.n],['アシスト',cnt(E,'as')],['ゴール',cnt(E,'goal')]]:[['シュート成功率',pct(c.w,c.n)],['ゴール',c.w],['シュート',c.n],['7m',c7.w+'/'+c7.n],['アシスト',cnt(E,'as')],['ミス',cnt(E,'to')]];
+ const seg=[];for(const h of[1,2])for(let i=0;i<3;i++)seg.push([(h>1?'後半':'前半')+(i*10)+'分〜',E.filter(e=>e.h===h&&Math.min(2,e.t/600|0)===i)]);
+ const oth=['p7','steal','block','loose','ffo','ffc','g7','yel','two','red'].map(x=>[T[x],cnt(E,x)]).filter(x=>x[1]);
+ return `<div class="kpi">${k.map(([l,v])=>`<div><b class="n">${v}</b><span>${l}</span></div>`).join('')}</div>
+ <div class="two"><section><h2>コース（7m以外）</h2>${goal(fl,g)}<p class="sub">シューターから見た向き</p></section><section><h2>打${g?'たれ':'っ'}た位置</h2>${court(E,g)}<p class="sub">● ${g?'セーブ':'ゴール'}　× ${g?'失点':'外れ・止められた'}</p></section>
+ ${c7.n?`<section><h2>7mのコース</h2>${goal(on7,g)}</section>`:''}
+ <section><h2>位置ごと</h2>${bars(PL.map(p=>[p,E.filter(e=>place(e)===p)]),g)}</section><section><h2>攻撃の形ごと</h2>${bars(F.map((f,i)=>[f,E.filter(e=>e.f===i)]),g)}</section>
+ <section><h2>時間帯ごと</h2>${bars(seg,g)}</section>${M?`<section><h2>試合ごとの推移</h2>${bars(M.slice(0,12).reverse().map(m=>[m.date.slice(5).replace('-','/')+' '+m.opp,evs(m)]),g)}</section>`:''}
+ ${oth.length?`<section><h2>そのほか</h2><div class="kpi">${oth.map(([l,v])=>`<div><b class="n">${v}</b><span>${l}</span></div>`).join('')}</div></section>`:''}</div>`}
+const roleB=()=>`<div class="row"><button data-a="role" data-v="cp" aria-pressed="${role()==='cp'}">シュート</button><button data-a="role" data-v="gk" aria-pressed="${role()==='gk'}">GK</button></div>`;
+/* ---------- 画面 ---------- */
+const UI={tab:'rec',f:{},role:''};let ed=null;
+const route=()=>{const h=location.hash.slice(1)||'home';return h.startsWith('match-')?['match',h.slice(6)]:[h]};
+const mrow=m=>`<li><a class="m" href="#match-${esc(m.id)}"><span><b>${esc(m.opp||'相手未入力')}</b><br><span class="sub">${esc(m.date)}　${esc(m.comp)}</span></span><span class="n">${+m.us||0} - ${+m.them||0}</span></a></li>`;
+const V={
+home(){const M=ms(),E=M.flatMap(evs),g=role()==='gk',c=calc(E,g),p=me();
+ $('top').innerHTML=`<header class="hero"><div class="w"><div><h1>${esc(p.name)}</h1><p class="sub">${esc([p.team,p.no&&'#'+p.no,p.pos].filter(Boolean).join('　')||'ハンドボール スタッツ')}</p><p class="n big">${c.n?pct(c.w,c.n):M.length}</p><p>${c.n?`${g?'セーブ率':'シュート成功率'}　${c.w}/${c.n}本・${M.length}試合`:'試合を記録'}</p><button class="pri" data-a="new">新しい試合を記録する</button></div><div class="goalw">${goal(E,g,{hero:1})}</div></div></header>`;
+ const tip=!inC&&ios&&!app?'<p class="empty" style="color:var(--red)"><b>ホーム画面に追加してください。</b>Safariの共有ボタン →「ホーム画面に追加」。ブラウザのまま7日間開かないと、iPhoneが記録を消すことがあります。</p>':'';
+ return tip+(M.length?`<div class="row sp"><h2>最近の試合</h2>${roleB()}</div><ul class="list">${M.slice(0,5).map(mrow).join('')}</ul>`:`<h2>最初の1試合を入れると、ここに成績が出ます</h2><ul class="list"><li class="m"><span>チーム・背番号・ポジションを入れる</span><a class="btn" href="#me">入力する</a></li><li class="m"><span>試合をつくり、シュートやセーブをタップで記録する</span><button data-a="new">つくる</button></li><li class="m"><span>コース別・位置別の成功率を見る</span><a class="btn" href="#stats">分析へ</a></li></ul>`)},
+matches(){const M=ms(),q=(UI.q||'').toLowerCase();return`<div class="row sp"><h1 style="margin-top:24px">試合</h1><button class="pri" data-a="new" style="margin-top:24px">新しい試合</button></div>${M.length?`<p style="margin:16px 0"><input id="q" type="search" placeholder="相手・大会でさがす" aria-label="相手・大会でさがす" value="${esc(UI.q)}"></p><ul class="list" id="ml">${M.filter(m=>(m.opp+m.comp+m.date).toLowerCase().includes(q)).map(mrow).join('')}</ul>`:'<p class="empty">まだ試合がありません。終わった試合も、日付を変えればあとから記録できます。</p>'}`},
+newm(){const p=me();return`<h1 style="margin:24px 0 16px">新しい試合</h1><div class="form"><label>相手チーム<input id="nopp"></label><label>日付<input id="ndate" type="date" value="${today()}"></label><label>大会・リーグ<input id="ncomp" list="cl"><datalist id="cl">${[...new Set(ms().map(m=>m.comp).filter(Boolean))].map(c=>`<option value="${esc(c)}">`).join('')}</datalist></label><label>ハーフの分数<input id="nlen" type="number" inputmode="numeric" min="5" max="45" value="${+p.len||30}"></label></div><p class="row" style="margin-top:20px"><button class="pri" data-a="mk">試合をはじめる</button><a class="btn" href="#matches">やめる</a></p>`},
+match(id){const m=S.matches[id];if(!m)return'<p class="empty">この試合は見つかりません。</p><a class="btn" href="#matches">試合の一覧へ</a>';
+ $('top').innerHTML=`<header class="score"><div class="w"><div class="row sp"><a class="btn" style="background:none;color:#fff;border-color:#ffffff80" href="#matches">一覧</a><span>${esc(m.date)}　${esc(m.comp)}</span></div><div class="sb"><div>${esc(me().team||'自チーム')}<div class="n">${+m.us||0}</div><button data-a="pt" data-v="us,-1" aria-label="自チーム 1点減らす">−</button> <button data-a="pt" data-v="us,1" aria-label="自チーム 1点増やす">＋</button></div><div><span id="hf">${m.h>1?'後半':'前半'}</span><br><button class="n clk" id="clk" data-a="clk" aria-label="時計を直す">${mmss(now(m))}</button><br><button data-a="run">${m.run?'止める':'タイマー開始'}</button></div><div>${esc(m.opp||'相手')}<div class="n">${+m.them||0}</div><button data-a="pt" data-v="them,-1" aria-label="相手 1点減らす">−</button> <button data-a="pt" data-v="them,1" aria-label="相手 1点増やす">＋</button></div></div></div></header>`;
+ const t=UI.tab,E=evs(m),g=role()==='gk',b=(k,c='')=>`<button class="${c}" data-a="add" data-v="${k}">${T[k].replace('シュート ','').replace('相手','')}</button>`;
+ let h=`<div class="chips" style="margin-top:12px">${[['rec','記録する'],['st','スタッツ'],['memo','動画メモ'],['set','試合の設定']].map(([k,l])=>`<button data-a="tab" data-v="${k}" aria-pressed="${t===k}">${l}</button>`).join('')}</div>`;
+ if(t==='rec')h+=`<div class="row sp">${roleB()}<button data-a="half">${m.h>1?'前半へ戻す':'後半へ'}</button></div><h3>${g?'相手のシュート':'自分のシュート'}</h3><div class="act ${g?'':'q'}">${g?b('sv','s')+b('ga','g')+b('gout'):b('goal','g')+b('saved')+b('out')+b('blocked')}</div><h3>そのほかのプレー</h3><div class="act">${['as','p7','steal','block','loose','to','ffo','ffc','g7','yel','two','red',...(g?['goal']:[])].map(k=>b(k)).join('')}</div>
+ <div class="row sp"><h2>記録ログ</h2>${E.length?'<button data-a="undo">1つ戻す</button>':''}</div>${E.length?`<ul class="list log">${E.slice().reverse().map(e=>`<li><button data-a="ed" data-v="${esc(e.id)}"><span class="n">${e.h>1?'後':'前'} ${mmss(e.t)}</span><span><b>${T[e.k]||''}</b> <span class="sub">${esc([place(e),F[e.f],e.z!=null&&['左上','上','右上','左','中央','右','左下','下','右下'][e.z],e.o!=null&&OUT[e.o],e.note].filter(Boolean).join('・'))}</span></span></button></li>`).join('')}</ul>`:'<p class="empty">プレーのボタンを押すと、その瞬間の時間で保存されます。コースと位置はあとからでも足せます。</p>'}`;
+ if(t==='st')h+=`<div class="row sp">${roleB()}</div>`+report(E,g);
+ if(t==='memo'){const N=Object.values(m.memo||{}).sort((a,b)=>a.h-b.h||a.t-b.t),yt=/^https:\/\//.test(m.url||'')?m.url:'';h+=`<div class="row"><label class="btn">端末の動画を開く<input id="vf" type="file" accept="video/*" hidden></label>${yt?`<a class="btn" href="${esc(yt)}" target="_blank" rel="noopener">登録した動画リンクを開く</a>`:''}</div><p class="sub" style="margin-top:8px">動画はこの端末で再生するだけで、保存はされません。次に見るときは選び直してください。</p><h3>気づいたことを残す</h3><textarea id="mt" rows="3" aria-label="メモ"></textarea><div class="row" style="margin-top:8px"><select id="mg" aria-label="タグ" style="width:auto">${['攻撃','守備','GK','課題','よかった'].map(x=>`<option>${x}</option>`).join('')}</select><button class="pri" data-a="memo">今の場面にメモを追加</button></div>
+ <div class="chips" style="margin-top:20px">${['すべて','攻撃','守備','GK','課題','よかった'].map(x=>`<button data-a="mf" data-v="${x}" aria-pressed="${(UI.mf||'すべて')===x}">${x}</button>`).join('')}</div><ul class="list">${N.filter(n=>!UI.mf||UI.mf==='すべて'||n.g===UI.mf).map(n=>`<li class="m"><span><span class="sub">${n.h>1?'後':'前'} ${mmss(n.t)}　${esc(n.g)}</span><br>${esc(n.x)}</span><span class="row"><button data-a="jump" data-v="${n.h},${+n.t}">見る</button><button class="del" data-a="mdel" data-v="${esc(n.id)}">削除</button></span></li>`).join('')||'<li class="empty">まだメモはありません。</li>'}</ul>`}
+ if(t==='set')h+=`<div class="form" style="margin-top:12px">${[['opp','相手チーム','text'],['date','日付','date'],['comp','大会・リーグ','text'],['min','出場時間（分）','number'],['url','動画のリンク（YouTubeなど）','url']].map(([k,l,y])=>`<label>${l}<input id="s-${k}" data-m="${k}" type="${y}" value="${esc(m[k])}"></label>`).join('')}</div><label style="margin-top:12px">ふり返り<textarea id="s-note" data-m="note" rows="4">${esc(m.note)}</textarea></label><p style="margin-top:28px"><button class="del" data-a="mdl">この試合を削除</button></p>`;
+ return h},
+stats(){const M=ms(),f=UI.f,g=role()==='gk';let X=M.filter(m=>(!f.comp||m.comp===f.comp)&&(!f.opp||m.opp===f.opp));if(f.last)X=X.slice(0,+f.last);
+ const sel=(k,l,o)=>`<label>${l}<select id="f-${k}" data-f="${k}"><option value="">すべて</option>${o.map(([v,t])=>`<option value="${esc(v)}" ${f[k]===v?'selected':''}>${esc(t)}</option>`).join('')}</select></label>`,u=k=>[...new Set(M.map(m=>m[k]).filter(Boolean))].map(x=>[x,x]);
+ return`<div class="row sp" style="margin:24px 0 16px"><h1>分析</h1>${roleB()}</div><div class="form">${sel('last','期間',[['1','直近1試合'],['5','直近5試合'],['10','直近10試合']])}${sel('comp','大会',u('comp'))}${sel('opp','相手',u('opp'))}</div><p class="sub" style="margin:12px 0">${X.length}試合の集計</p>${X.some(m=>calc(evs(m),g).n)?report(X.flatMap(evs),g,X):`<p class="empty">${g?'GK':'シュート'}の記録が入ると、コース別・位置別・時間帯別の数字がここに出ます。</p><div class="two"><div>${goal([],g)}</div><div>${court([],g)}</div></div>`}`},
+board(){return`<div class="row sp" style="margin-top:24px"><h1>作戦盤</h1><button data-a="bf">${B.full?'半面にする':'全面にする'}</button></div><div id="bw"></div><div class="row"><button class="pri" data-a="brec">動きを録画する</button><button data-a="bplay">再生</button><button data-a="breset">配置を戻す</button><button data-a="bopp">相手を${B.opp?'隠す':'出す'}</button></div><div class="row" style="margin-top:12px"><input id="bn" aria-label="作戦の名前" placeholder="作戦の名前" style="flex:1"><button data-a="bsave">残す</button></div><p class="sub" id="bs" role="status">選手とボールを指で動かせます。${me().pos?'黄色い輪が'+esc(me().name)+'です。':'マイデータでポジションを選ぶと、自分に黄色い輪が付きます。'}</p><h2>残した作戦</h2><ul class="list" id="bl"></ul>`},
+me(){const p=me();return`<h1 style="margin:24px 0 16px">マイデータ</h1><div class="form">${[['name','名前'],['team','チーム'],['no','背番号'],['len','ハーフの分数']].map(([k,l])=>`<label>${l}<input id="p-${k}" data-p="${k}" value="${esc(p[k])}"></label>`).join('')}<label>ポジション<select id="p-pos" data-p="pos"><option value="">選んでください</option>${PS.map(x=>`<option ${p.pos===x?'selected':''}>${x}</option>`).join('')}</select></label><label>最初に出す画面<select id="p-role" data-p="role"><option value="cp">シュート（コートプレーヤー）</option><option value="gk" ${p.role==='gk'?'selected':''}>GK（セーブ）</option></select></label></div><label style="margin-top:12px">今シーズンの目標<textarea id="p-goal" data-p="goal" rows="3">${esc(p.goal)}</textarea></label><h2>データの書き出し・読み込み</h2><p class="sub">CSVはExcelで開けます。バックアップは、読み込むと元に戻せます。機種変更のときも、バックアップを新しい端末で読み込みます。${inC?'':'最後のバックアップ：'+esc((()=>{try{return localStorage.getItem('takai-bak')}catch(e){}})()||'まだ書き出していません')}</p><div class="row" style="margin-top:12px"><button data-a="csv">CSVを書き出す</button><button data-a="bak">バックアップ</button><label class="btn">バックアップを読み込む<input id="rf" type="file" accept=".json,application/json" hidden></label></div><p id="ms" role="status" class="sub" style="margin-top:8px"></p>`}};
+function draw(){const[r,id]=route(),f=V[r]&&r!=='newm'||r==='new'?r:'home';$('top').innerHTML='';$('main').innerHTML=(f==='new'?V.newm:V[f])(id);
+ document.querySelectorAll('nav a').forEach(a=>a.getAttribute('href')==='#'+({match:'matches',new:'matches'}[f]||f)?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
+ $('vid').hidden=!(f==='match'&&$('v').src&&vm===id);if(f==='board')bdraw(),blist()}
+/* ---------- 試合 ---------- */
+let vm=null;const cur=()=>S.matches[route()[1]];
+const vt=m=>vm===m.id&&$('v').src&&m['v'+(m.h||1)]!=null?Math.max(0,$('v').currentTime-m['v'+(m.h||1)]):null;
+const now=m=>vt(m)??((m.base||0)+(m.run?(Date.now()-m.run)/1000:0));
+setInterval(()=>{const m=cur(),c=$('clk');if(m&&c)c.textContent=mmss(now(m))},500);
+const sv=m=>save('matches',m.id,m);
+const pts=(m,k,n)=>{if(k==='goal')m.us=Math.max(0,(+m.us||0)+n);if(k==='ga')m.them=Math.max(0,(+m.them||0)+n)};
+const pb=(l,a,v,on)=>`<button data-a="${a}" data-v="${v}" aria-pressed="${on}">${l}</button>`;
+function sheet(){const m=cur(),e=m?.ev?.[ed];if(!e){$('dlg').close();return}const s=isS(e.k)||isG(e.k),on=!['out','gout','blocked'].includes(e.k);
+ $('sheet').innerHTML=`<div class="row sp"><h2 style="margin:0">${T[e.k]}</h2><button class="pri" data-a="ok">完了</button></div><div class="chips" style="margin-top:8px">${(isS(e.k)?SH:isG(e.k)?GK:Object.keys(T).filter(k=>!isS(k)&&!isG(k))).map(k=>pb(T[k].replace('シュート ','').replace('相手',''),'k',k,e.k===k)).join('')}</div>${s?`${on?`<h3>コース（シューターから見た向き）</h3><div style="max-width:380px;margin:auto">${goal([],0,{pick:1,sel:e.z})}</div>`:e.k!=='blocked'?`<h3>外れた場所</h3><div class="chips">${OUT.map((x,i)=>pb(x,'o',i,e.o===i)).join('')}</div>`:''}<h3>打った位置 <span class="sub">${place(e)||'コートをタップ'}</span></h3><div style="max-width:380px;margin:auto">${court([e],isG(e.k),{pick:1})}</div><div class="chips" style="margin-top:8px">${pb('7mスロー','p7','',!!e.p7)}${F.map((x,i)=>pb(x,'f',i,e.f===i)).join('')}</div>`:''}<div class="form" style="margin-top:12px"><label>時間<input id="e-t" data-e="t" inputmode="numeric" value="${mmss(e.t)}"></label><label>前後半<select id="e-h" data-e="h"><option value="1">前半</option><option value="2" ${e.h>1?'selected':''}>後半</option></select></label></div><label style="margin-top:12px">メモ<input id="e-note" data-e="note" value="${esc(e.note)}"></label><div class="row" style="margin-top:16px"><button class="del" data-a="edel">この記録を削除</button>${m['v'+e.h]!=null&&vm===m.id?`<button data-a="jump" data-v="${e.h},${+e.t}">動画で見る</button>`:''}</div>`;if(!$('dlg').open)$('dlg').showModal()}
+const upd=f=>{const m=cur(),e=m.ev[ed];f(e,m);sv(m);const y=$('dlg').scrollTop;sheet();$('dlg').scrollTop=y};
+const sure=b=>{if(b.dataset.s)return true;b.dataset.s=1;b.textContent='もう一度押すと削除';setTimeout(()=>{if(b.isConnected){delete b.dataset.s;b.textContent='削除'}},4000);return false};
+const say=(i,t)=>{if($(i))$(i).textContent=t};
+async function dl(name,data){if(!inC){try{const f=new File([data],name,{type:name.endsWith('csv')?'text/csv':'application/json'});if(navigator.canShare?.({files:[f]}))await navigator.share({files:[f]});else{const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),9000)}try{localStorage.setItem('takai-bak',today())}catch(e){}say('ms','書き出しました。iPhoneは「ファイルに保存」を選ぶと残せます。')}catch(e){if(e?.name!=='AbortError')say('ms','書き出せませんでした。もう一度お試しください。')}return}try{const d=await window.claude?.use('downloads');if(!d)throw 0;await d.save({filename:name,data});say('ms','書き出しました。')}catch(e){say('ms','書き出せませんでした。もう一度お試しください。')}}
+const shut=()=>{$('dlg').close();ed=null;stale=false;draw()};
+const A={new(){location.hash='new'},
+mk(){const m={id:uid(),opp:$('nopp').value.trim(),date:$('ndate').value||today(),comp:$('ncomp').value.trim(),len:+$('nlen').value||30,us:0,them:0,h:1,base:0,run:null,ev:{},memo:{}};sv(m);UI.tab='rec';location.hash='match-'+m.id},
+role(v){UI.role=v;draw()},tab(v){UI.tab=v;draw()},mf(v){UI.mf=v;draw()},
+pt(v){const m=cur(),[k,n]=v.split(',');m[k]=Math.max(0,(+m[k]||0)+ +n);sv(m);draw()},
+run(){const m=cur();if(m.run){m.base=(m.base||0)+(Date.now()-m.run)/1000;m.run=null}else m.run=Date.now();sv(m);draw()},
+half(){const m=cur();m.h=m.h>1?1:2;m.base=0;m.run=null;sv(m);draw()},
+clk(){const m=cur();$('sheet').innerHTML=`<h2 style="margin-top:0">時計を直す</h2><label>時間（分:秒）<input id="ct" inputmode="numeric" value="${mmss(now(m))}"></label><p class="row" style="margin-top:16px"><button class="pri" data-a="ctok">この時間にする</button><button data-a="ok">やめる</button></p>`;ed=null;$('dlg').showModal()},
+ctok(){const m=cur(),t=toS($('ct').value);if(t==null)return;if(vt(m)!=null)m['v'+m.h]=$('v').currentTime-t;else{m.base=t;if(m.run)m.run=Date.now()}sv(m);shut()},
+add(k){const m=cur(),e={id:uid(),k,h:m.h||1,t:Math.round(now(m)),c:Date.now()};m.ev=m.ev||{};m.ev[e.id]=e;pts(m,k,1);sv(m);if(isS(k)||isG(k)){ed=e.id;sheet()}else draw()},
+undo(){const m=cur(),e=Object.values(m.ev).sort((a,b)=>b.c-a.c)[0];if(!e)return;pts(m,e.k,-1);delete m.ev[e.id];sv(m);draw()},
+ed(v){ed=v;sheet()},ok(){shut()},
+edel(v,b){if(!sure(b))return;const m=cur();pts(m,m.ev[ed].k,-1);delete m.ev[ed];sv(m);shut()},
+k(v){upd((e,m)=>{pts(m,e.k,-1);e.k=v;pts(m,v,1);if(['out','gout','blocked'].includes(v))delete e.z;else delete e.o})},
+z(v){upd(e=>{e.z===+v?delete e.z:e.z=+v})},o(v){upd(e=>{e.o===+v?delete e.o:e.o=+v})},f(v){upd(e=>{e.f===+v?delete e.f:e.f=+v})},p7(){upd(e=>{e.p7?delete e.p7:(e.p7=1,delete e.x,delete e.y)})},
+xy(v,b,ev){const r=b.getBoundingClientRect();upd(e=>{delete e.p7;e.x=Math.round((ev.clientX-r.left)/r.width*200);e.y=Math.round((ev.clientY-r.top)/r.height*140)})},
+memo(){const m=cur(),x=$('mt').value.trim();if(!x)return;const n={id:uid(),h:m.h||1,t:Math.round(now(m)),x,g:$('mg').value};m.memo=m.memo||{};m.memo[n.id]=n;sv(m);draw()},
+mdel(v,b){if(!sure(b))return;const m=cur();delete m.memo[v];sv(m);draw()},
+mdl(v,b){if(!sure(b))return;save('matches',route()[1],null);location.hash='matches'},
+sync(h){const m=cur();m['v'+h]=$('v').currentTime;m.h=+h;m.run=null;sv(m);draw();say('vs','時計を動画に合わせました。再生しながら記録できます。')},
+jump(v){const m=cur(),[h,t]=v.split(',').map(Number);$('dlg').close();if(vm===m.id&&m['v'+h]!=null){$('v').currentTime=Math.max(0,m['v'+h]+t-5);m.h=h;$('v').play().catch(()=>{});draw();$('vid').scrollIntoView()}else{UI.tab='memo';draw();$('st').textContent='「端末の動画を開く」で動画を選び、前半・後半の開始を合わせると、この場面へ飛べます。';$('st').scrollIntoView({block:'center'})}},
+vx(){$('v').pause();$('v').removeAttribute('src');$('v').load();vm=null;draw()},
+csv(){const q=x=>'"'+String(x??'').replace(/^[=+\-@]/,"'$&").replace(/"/g,'""')+'"',R=[['日付','大会','相手','前後半','時間','プレー','コース','位置','7m','攻撃の形','外れた場所','メモ']];ms().forEach(m=>evs(m).forEach(e=>R.push([m.date,m.comp,m.opp,e.h>1?'後半':'前半',mmss(e.t),T[e.k],e.z!=null?['左上','上','右上','左','中央','右','左下','下','右下'][e.z]:'',place(e),e.p7?'7m':'',F[e.f],OUT[e.o],e.note])));dl('takai-stats.csv','\ufeff'+R.map(r=>r.map(q).join(',')).join('\r\n'))},
+bak(){dl('takai-stats-backup-'+today()+'.json',JSON.stringify(S))},
+/* 作戦盤 */
+bf(){B.full=!B.full;binit();draw()},bopp(){B.opp=!B.opp;draw()},breset(){bstop();binit();bdraw()},
+brec(v,b){if(B.rec){B.rec=null;b.textContent='動きを録画する';say('bs','録画しました。「再生」で確認し、名前を付けて残せます。')}else{bstop();B.rec=Date.now();B.start=B.p.map(q=>[...q]);B.log=[];b.textContent='録画をとめる';say('bs','録画中。選手やボールを動かしてください。')}},
+bplay(){if(!B.log.length){say('bs','先に「動きを録画する」で動かしてください。');return}if(B.rec)return;bstop();B.p=B.start.map(q=>[...q]);bdraw();const t0=performance.now();let i=0;const f=t=>{while(i<B.log.length&&B.log[i][0]<=t-t0){const l=B.log[i++];B.p[l[1]]=[l[2],l[3]]}bpos();B.raf=i<B.log.length?requestAnimationFrame(f):0};B.raf=requestAnimationFrame(f)},
+bsave(){if(!B.log.length||B.rec){say('bs','録画をとめてから残してください。');return}const id=uid();save('plays',id,{id,name:$('bn').value.trim()||today()+'の作戦',full:B.full,opp:B.opp,j:JSON.stringify([B.start,B.log])});$('bn').value='';blist();say('bs','作戦を残しました。')},
+bload(v){const p=S.plays[v];bstop();B.full=!!p.full;B.opp=!!p.opp;[B.start,B.log]=JSON.parse(p.j);B.p=B.start.map(q=>[...q]);draw();A.bplay()},
+bdel(v,b){if(!sure(b))return;save('plays',v,null);blist()}};
+const B={full:false,opp:true,p:[],log:[],start:[],rec:null,raf:0};
+function binit(){const o=[[12,14],[42,88],[100,112],[158,88],[188,14],[100,66],[100,186]],d=[[34,22],[60,52],[82,68],[118,68],[140,52],[166,22],[100,8]];B.p=[...o,...d,[104,106]].map(q=>[...q]);if(!B.full)B.p[6]=[186,130];B.log=[];B.start=[];B.rec=null}
+binit();const bstop=()=>{cancelAnimationFrame(B.raf);B.raf=0};
+function bdraw(){const H=B.full?400:140,half=B.full?COURT+`<g transform="rotate(180 100 200)">${COURT}</g><rect y="140" width="200" height="120" fill="var(--court)"/><path d="M0 200H200" stroke="var(--mark)" stroke-width="1.4"/>`:COURT,mi=PS.indexOf(me().pos);
+ $('bw').innerHTML=`<svg id="bd" viewBox="0 0 200 ${H}" ${B.full?'style="max-width:380px"':''} role="img" aria-label="作戦盤">${half}${B.p.map((q,i)=>i===14?'<g data-i="14"><circle r="4" fill="#ffc933" stroke="#1d1516"/></g>':i>6&&!B.opp?'':`<g data-i="${i}" style="cursor:grab"><circle r="7.5" fill="${i>6?'#1657a8':'#c5152c'}" stroke="${i===mi?'#ffc933':'#fff'}" stroke-width="${i===mi?2.6:1}"/><text y="3" text-anchor="middle" font-size="8.5" fill="#fff">${i>6?(i===13?'G':i-6):['LW','LB','CB','RB','RW','PV','GK'][i]}</text></g>`).join('')}</svg>`;bpos();
+ const s=$('bd');let k=null;const at=e=>{const r=s.getBoundingClientRect();return[Math.max(4,Math.min(196,Math.round((e.clientX-r.left)/r.width*2000)/10)),Math.max(4,Math.min(H-4,Math.round((e.clientY-r.top)/r.height*H*10)/10))]};
+ s.onpointerdown=e=>{if(B.raf)return;const[x,y]=at(e);let b=12;k=null;B.p.forEach((q,i)=>{if(i>6&&i<14&&!B.opp)return;const d=Math.hypot(q[0]-x,q[1]-y)-(i===14?3:0);if(d<b){b=d;k=i}});if(k!=null)s.setPointerCapture(e.pointerId)};
+ s.onpointermove=e=>{if(k==null)return;const n=at(e),o=B.p[k],put=(i,p)=>{B.p[i]=p;if(B.rec&&B.log.length<4000)B.log.push([Date.now()-B.rec,i,p[0],p[1]])};const b=B.p[14];if(k<14&&Math.hypot(b[0]-o[0],b[1]-o[1])<10)put(14,[Math.round((b[0]+n[0]-o[0])*10)/10,Math.round((b[1]+n[1]-o[1])*10)/10]);put(k,n);bpos()};s.onpointerup=s.onpointercancel=()=>k=null}
+function bpos(){document.querySelectorAll('#bd [data-i]').forEach(g=>g.setAttribute('transform',`translate(${B.p[+g.dataset.i].map(Number)})`))}
+function blist(){$('bl').innerHTML=Object.values(S.plays).sort((a,b)=>b.u-a.u).map(p=>`<li class="m"><b>${esc(p.name)}</b><span class="row"><button data-a="bload" data-v="${esc(p.id)}">再生</button><button class="del" data-a="bdel" data-v="${esc(p.id)}">削除</button></span></li>`).join('')||'<li class="empty">録画した動きに名前を付けて残すと、ここから何度でも再生できます。</li>'}
+/* ---------- 操作 ---------- */
+addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b)A[b.dataset.a](b.dataset.v,b,e)});
+addEventListener('keydown',e=>{const b=e.target.closest?.('[role=button][data-a]');if(b&&(e.key==='Enter'||e.key===' ')){e.preventDefault();A[b.dataset.a](b.dataset.v,b,e)}});
+addEventListener('input',e=>{if(e.target.id==='q'){UI.q=e.target.value;const q=UI.q.toLowerCase();$('ml').innerHTML=ms().filter(m=>(m.opp+m.comp+m.date).toLowerCase().includes(q)).map(mrow).join('')}});
+addEventListener('change',e=>{const t=e.target,d=t.dataset;
+ if(d.p){const p={...me()};p[d.p]=t.value.trim();if(d.p==='role')UI.role='';save('profile','me',p)}
+ if(d.m){const m=cur();if(d.m==='date'&&!t.value)return;m[d.m]=t.value.trim();sv(m)}
+ if(d.f){UI.f[d.f]=t.value;draw()}
+ if(d.e){const m=cur(),x=m.ev[ed];if(!x)return;if(d.e==='t'){const s=toS(t.value);if(s==null){t.value=mmss(x.t);return}x.t=s}else x[d.e]=d.e==='h'?+t.value:t.value;sv(m)}
+ if(t.id==='vf'&&t.files[0]){if($('v').src)URL.revokeObjectURL($('v').src);$('v').src=URL.createObjectURL(t.files[0]);vm=route()[1];const m=cur();say('vs',m.v1!=null?'前回合わせた時間を使います。':'前半が始まる場面で止めて「今の場面＝前半開始」を押すと、時計が動画に合います。');draw()}
+ if(t.id==='rf'&&t.files[0])t.files[0].text().then(x=>{const o=JSON.parse(x);if(!o.matches||typeof o.matches!=='object')throw 0;const ok=/^[a-z0-9]+$/i;let n=0;for(const c of['matches','plays','profile'])for(const i in o[c]||{})if(ok.test(i)&&(c!=='matches'||typeof o[c][i].date==='string')){if(c!=='profile')o[c][i].id=i;save(c,i,o[c][i]);if(c==='matches')n++}draw();say('ms',n+'試合を読み込みました。')}).catch(()=>say('ms','このファイルは読み込めませんでした。'))});
+$('dlg').addEventListener('close',()=>{if($('dlg').open)return;ed=null;stale=false;draw()});
+addEventListener('hashchange',()=>{bstop();$('v').pause();draw();scrollTo(0,0)});
+const hot=window.claude?.hot,start=d=>{if(d?.UI)Object.assign(UI,d.UI);draw();(d?.f||[]).forEach(([i,v])=>{if($(i))$(i).value=v});boot()};
+hot?.snapshot?.(()=>({UI,f:[...document.querySelectorAll('#main input:not([type=file]),#main textarea,#main select')].filter(x=>x.id).map(x=>[x.id,x.value])}));
+hot?.ready?hot.ready(start):start(hot?.data);
+}
+</script></body></html>
