@@ -51,7 +51,7 @@ svg{display:block;width:100%;height:auto}svg text{font-family:var(--f);font-weig
 .hd .row{flex-wrap:nowrap}.hd .row+.row{margin-top:6px}.hd .t{flex:1;font-size:17px;line-height:1.3;word-break:auto-phrase}.hd .c{flex:1;font-size:14px;white-space:nowrap}.hd .n{font-size:26px;color:var(--ball)}.hd button,.hd .btn{min-height:40px;padding:4px 12px;font-size:15px;white-space:nowrap}
 .cap{font-size:15px;font-weight:500;margin:20px 0 8px}.cap b{font-weight:500;color:var(--ball);margin-left:8px}
 .in svg{cursor:pointer;touch-action:manipulation}.crt{margin-inline:-16px}
-.sit{display:grid;grid-template-columns:1fr 1fr;gap:8px}.sit button{min-height:50px}
+.sit{display:grid;grid-template-columns:1fr 1fr;gap:8px}.sit button{min-height:50px}.sit button:last-child{grid-column:1/-1}.sit small{font-size:13px;margin-left:8px;opacity:.8}.res button:disabled{opacity:.3}
 .who{width:100%;min-height:58px;margin-top:20px;justify-content:space-between;font-size:17px;padding-inline:16px}.who span{color:var(--sub);font-weight:400}.who.has{background:var(--ink);color:#0c1626}.who.has span{color:#0c1626;font-weight:500}
 .dock{position:fixed;z-index:6;inset:auto 0 0;background:#0a1220;border-top:1px solid var(--line);padding:8px 16px max(10px,env(safe-area-inset-bottom,0px))}.res{display:grid;grid-template-columns:1.2fr 1.2fr .8fr;gap:8px;max-width:560px;margin:auto}.res button{min-height:62px;font-size:21px;white-space:nowrap;padding:4px}.res .sv{background:var(--ball);color:#0c1626}.res .ga{background:var(--deep);color:#fff}.res .gout{font-size:17px;background:none;border:1px solid #3b526f}.res .cur{outline:2px solid #fff;outline-offset:-5px}
 .last{font-size:14px;line-height:1.5;color:var(--sub);margin-top:14px;border-radius:4px}.last b{color:var(--ink);font-weight:500}.flash{animation:fl .8s}@keyframes fl{from{background:#a9cff5;color:#0c1626}}
@@ -73,7 +73,7 @@ const ROS={"大同フェニックス東海": "LW15齋藤 柊|LB28中田 凌河|C
 const LG='リーグH 2026-27',POS=['LW','LB','CB','RB','RW','PV','GK'];
 const team=o=>(ROS[o]||'').split('|').filter(Boolean).map(x=>{const[,p,n,m]=x.match(/^([A-Z]+)(\d+)(.*)$/);return{p,n:+n,m}});
 const R={sv:'セーブ',ga:'失点',gout:'枠外'},CO=['左上','上','右上','左','中央','右','左下','下','右下'],OUT=['枠の左','枠の上','枠の右','ポスト'];
-const AR=['左サイド','6m 左','6m 中央','6m 右','右サイド','9m 左','9m 中央','9m 右','7m'],SI=['通常','速攻','ミスから速攻','7m'];
+const AR=['左サイド','6m 左','6m 中央','6m 右','右サイド','9m 左','9m 中央','9m 右','7m'],SI=['通常','速攻','ミスから速攻','7m','エンプティ'];
 /* ---------- 保存（この端末の中） ---------- */
 const KEY='takai-stats-v1';let S={matches:{},plays:{},profile:{}};
 try{const o=JSON.parse(localStorage.getItem(KEY)||'{}');if(o.S)S=Object.assign(S,o.S)}catch(e){}
@@ -84,8 +84,9 @@ const ms=()=>Object.values(S.matches).sort((a,b)=>(b.date+b.id).localeCompare(a.
 const evs=m=>Object.values(m.ev||{}).filter(e=>R[e.k]).sort((a,b)=>a.h-b.h||a.c-b.c);
 const area=e=>{if(e.p7)return 8;if(e.x==null)return null;const dx=e.x<85?e.x-85:e.x>115?e.x-115:0,d=Math.hypot(dx,e.y),a=Math.atan2(e.x-100,e.y)*57.3;
  if(Math.abs(a)>58)return a<0?0:4;const s=e.x<82?0:e.x>118?2:1;return d<85?1+s:5+s};
-const sit=e=>e.p7?3:e.mi?2:e.f===0?1:0;
-const calc=E=>{const s=E.filter(e=>e.k!=='gout');return{s,n:s.length,w:s.filter(e=>e.k==='sv').length}};
+const sit=e=>e.en?4:e.p7?3:e.mi?2:e.f===0?1:0;
+const empt=E=>E.filter(e=>e.en),live=E=>E.filter(e=>!e.en),enote=Z=>{const g=Z.filter(e=>e.k==='ga').length;return Z.length?`<p class="fair"><b class="n">${g}</b><span>エンプティ（無人のゴール）での失点<br><span class="sub">${Z.length>g?`ほかに枠外 ${Z.length-g}本。`:''}上のセーブ率と失点には入れていません</span></span></p>`:''};
+const calc=E=>{const s=E.filter(e=>e.k!=='gout'&&!e.en);return{s,n:s.length,w:s.filter(e=>e.k==='sv').length}};
 const who=e=>[e.sp,e.sn,e.sm].filter(x=>x!=null).join(' ');
 const desc=e=>[SI[sit(e)],area(e)!=null&&!e.p7&&AR[area(e)],e.z!=null?CO[e.z]:e.o!=null&&OUT[e.o],who(e)].filter(Boolean).join('・');
 /* ---------- 図 ---------- */
@@ -132,26 +133,26 @@ new(){return`<h1>試合を足す</h1><div class="form"><label>相手<select id="
 in(){const m=cur();if(!m)return'<p class="empty">この試合は見つかりません。</p>';const E=evs(m),c=calc(E),T=team(m.opp),a=area(D),L=E.slice().sort((a,b)=>b.c-a.c)[0];
  const pl=T.length?T.map(p=>{return`<button data-a="who" data-v="${p.n}" aria-pressed="${D.sn===p.n}" aria-label="${p.p} ${p.n} ${esc(p.m)}"><span class="n">${p.p}<b>${p.n}</b></span><span>${esc(p.m)}</span></button>`}):POS.map(p=>`<button data-a="pos" data-v="${p}" aria-pressed="${D.sp===p}">${p}</button>`);
  if(pk)return`<div class="in"><div class="hd"><div class="row"><span class="t">打った選手　${esc(m.opp)}</span><button data-a="pk">もどる</button></div></div><div class="ps">${pl.join('')}</div></div>`;
- return`<div class="in"><div class="hd"><div class="row"><a class="btn" href="#home">一覧</a><span class="t">${ed?'記録を直しています':esc(m.opp)}</span>${ed?'<button data-a="cancel">やめる</button>':`<button data-a="half" aria-label="前後半を切りかえる">${m.h>1?'後半':'前半'}</button>`}</div>${ed?'':`<div class="row"><b class="n">${pct(c.w,c.n)}</b><span class="c">セーブ ${c.w}　失点 ${c.n-c.w}</span><button data-a="undo" ${E.length?'':'disabled'}>1つ戻す</button><a class="btn" href="#log-${esc(m.id)}">記録</a></div>`}</div>
+ return`<div class="in"><div class="hd"><div class="row"><a class="btn" href="#home">一覧</a><span class="t">${ed?'記録を直しています':esc(m.opp)}</span>${ed?'<button data-a="cancel">やめる</button>':`<button data-a="half" aria-label="前後半を切りかえる">${m.h>1?'後半':'前半'}</button>`}</div>${ed?'':`<div class="row"><b class="n">${pct(c.w,c.n)}</b><span class="c">セーブ ${c.w}　失点 ${c.n-c.w}${empt(E).length?'　無人 '+empt(E).length:''}</span><button data-a="undo" ${E.length?'':'disabled'}>1つ戻す</button><a class="btn" href="#log-${esc(m.id)}">記録</a></div>`}</div>
  <p class="last ${flash?'flash':''}" role="status">${ed?'直したら、下の結果ボタンを押すと保存されます。':L?`直前の記録　<b>${R[L.k]}</b>　${esc(desc(L))}`:'選んだあと、最後に下の「セーブ」「失点」「枠外」を押すと1本記録されます。'}</p>
- <p class="cap">状況</p><div class="sit">${SI.map((x,i)=>`<button data-a="sit" data-v="${i}" aria-pressed="${sit(D)===i}">${x}</button>`).join('')}</div>
+ <p class="cap">状況</p><div class="sit">${SI.map((x,i)=>`<button data-a="sit" data-v="${i}" aria-pressed="${sit(D)===i}">${x}${i===4?'<small>無人のゴール</small>':''}</button>`).join('')}</div>
  <p class="cap">シュートエリア<b>${a!=null?AR[a]:''}</b></p><div class="crt">${court([],D)}</div>
  <p class="cap">コース<b>${D.z!=null?CO[D.z]:D.o!=null?OUT[D.o]:''}</b></p>${goal([],D)}
  <button class="who${who(D)?' has':''}" data-a="pk">選手<span>${D.sp?esc(who(D)):'選ぶ'}</span></button></div>
- <div class="dock"><div class="res">${Object.keys(R).map(k=>`<button class="${k}${ed&&m.ev[ed]?.k===k?' cur':''}" data-a="res" data-v="${k}">${R[k]}</button>`).join('')}</div></div>`},
+ <div class="dock"><div class="res">${Object.keys(R).map(k=>`<button class="${k}${ed&&m.ev[ed]?.k===k?' cur':''}" data-a="res" data-v="${k}" ${D.en&&k==='sv'?'disabled':''}>${R[k]}</button>`).join('')}</div></div>`},
 log(){const m=cur();if(!m)return'<p class="empty">この試合は見つかりません。</p>';const E=evs(m);return`<h1>${esc(m.opp)}</h1><div class="row"><a class="btn pri" href="#in-${esc(m.id)}">入力する</a><a class="btn" href="#rep-${esc(m.id)}">レポート</a><button data-a="ana">この試合の分析</button></div><h2>記録 ${E.length}本</h2>${E.length?`<ul class="list">${E.reverse().map(e=>`<li class="log"><span class="k ${e.k}">${R[e.k]}</span><button class="ed" data-a="edit" data-v="${esc(e.id)}"><span><span class="sub">${e.h>1?'後半':'前半'}</span> ${esc(desc(e))}</span></button><button class="del" data-a="ldel" data-v="${esc(e.id)}">削除</button></li>`).join('')}</ul><p class="sub" style="margin-top:10px">行を押すと直せます。</p>`:'<p class="empty">まだ記録がありません。</p>'}<h2>試合の設定</h2><div class="form"><label>相手<select id="s-opp" data-m="opp">${teams(m.opp)}</select></label><label>日付<input id="s-date" data-m="date" type="date" value="${esc(m.date)}"></label></div><p style="margin-top:20px"><button class="del" data-a="mdel">この試合を削除</button></p>`},
-stats(){const f=UI.f,M=ms(),X=M.filter(m=>!f.m||m.id===f.m),A=X.flatMap(m=>evs(m).map(e=>({...e,opp:m.opp}))),E=A.filter(e=>(!f.s||sit(e)===+f.s)&&(!f.p||e.sp===f.p)&&(!f.w||e.opp+'#'+e.sn===f.w));
+stats(){const f=UI.f,M=ms(),X=M.filter(m=>!f.m||m.id===f.m),A=X.flatMap(m=>evs(m).map(e=>({...e,opp:m.opp}))),E0=A.filter(e=>(!f.s||sit(e)===+f.s)&&(!f.p||e.sp===f.p)&&(!f.w||e.opp+'#'+e.sn===f.w)),E=live(E0),Z=empt(E0);
  const sel=(k,l,o)=>`<label>${l}<select id="f-${k}" data-f="${k}"><option value="">すべて</option>${o.map(([v,t])=>`<option value="${esc(v)}" ${f[k]===String(v)?'selected':''}>${esc(t)}</option>`).join('')}</select></label>`;
  const W={};A.forEach(e=>{if(e.sn!=null)W[e.opp+'#'+e.sn]=e});const wl=Object.entries(W).sort((a,b)=>a[0].localeCompare(b[0],'ja'));
  const c=calc(E),mi=E.filter(e=>e.mi),cm=calc(mi),cx=calc(E.filter(e=>!e.mi)),c7=calc(E.filter(e=>e.p7));
  return`<h1>分析</h1><div class="form">${sel('m','試合',M.filter(m=>evs(m).length).map(m=>[m.id,day(m.date)+' '+m.opp]))}${sel('s','状況',SI.map((x,i)=>[i,x]))}${sel('p','ポジション',POS.map(p=>[p,p]))}${sel('w','打った選手',wl.map(([k,e])=>[k,who(e)+'（'+e.opp+'）']))}</div>${f.m?`<p style="margin-top:14px"><a class="btn pri" href="#rep-${esc(f.m)}">この試合のレポート</a></p>`:''}${c.n||E.length?`
- <div class="kpi">${[['セーブ率',pct(c.w,c.n)],['セーブ',c.w],['失点',c.n-c.w],['枠外',E.length-c.n],['7mセーブ',c7.w+'/'+c7.n],['ミスからの失点',cm.n-cm.w]].map(([l,v])=>`<div><b class="n">${v}</b><span>${l}</span></div>`).join('')}</div>${cm.n&&cx.n?`<p class="fair"><b class="n">${pct(cx.w,cx.n)}</b><span>味方のミスからの速攻を除いたセーブ率<br><span class="sub">${cx.w}/${cx.n}本</span></span></p>`:''}
+ <div class="kpi">${[['セーブ率',pct(c.w,c.n)],['セーブ',c.w],['失点',c.n-c.w],['枠外',E.length-c.n],['7mセーブ',c7.w+'/'+c7.n],['ミスからの失点',cm.n-cm.w]].map(([l,v])=>`<div><b class="n">${v}</b><span>${l}</span></div>`).join('')}</div>${cm.n&&cx.n?`<p class="fair"><b class="n">${pct(cx.w,cx.n)}</b><span>味方のミスからの速攻を除いたセーブ率<br><span class="sub">${cx.w}/${cx.n}本</span></span></p>`:''}${enote(Z)}
  <div class="two"><section><h2>コース</h2>${goal(E)}<p class="sub">シューターから見た向き。● セーブ　× 失点・枠外</p></section><section><h2>シュートエリア</h2>${court(E)}<p class="sub">● セーブ　× 失点</p></section><section><h2>エリアとコースのつながり</h2>${link(E)}${LKEY}</section>
  <section><h2>状況ごと</h2>${bars(SI.map((x,i)=>[x,E.filter(e=>sit(e)===i)]))}</section><section><h2>エリアごと</h2>${bars(AR.map((x,i)=>[x,E.filter(e=>area(e)===i)]))}</section>
  <section><h2>ポジションごと</h2>${bars(POS.map(p=>[p,E.filter(e=>e.sp===p)]))}</section><section><h2>打った選手ごと</h2>${bars(Object.entries(W).map(([k,e])=>[who(e),E.filter(x=>x.opp+'#'+x.sn===k),k]).sort((a,b)=>b[1].length-a[1].length).slice(0,15),'pick')}<p class="sub">押すと、その選手だけの図になります。本数の多い順に15人まで。</p></section>
- ${f.m?'':`<section><h2>試合ごと</h2>${bars(X.slice().reverse().map(m=>[day(m.date)+' '+m.opp,E.filter(e=>m.ev[e.id]),m.id]),'rep')}<p class="sub">押すと、その試合のレポートが開きます。</p></section>`}</div>`:`<p class="empty">${A.length?'この条件の記録はまだありません。':'試合の記録を入れると、状況・エリア・コース・選手ごとのセーブ率がここに出ます。'}</p>`}`},
-rep(){const m=cur();if(!m)return'<p class="empty">この試合は見つかりません。</p>';const E=evs(m),c=calc(E),F=[1,2].map(h=>E.filter(e=>(e.h>1?2:1)===h)),N=['前半','後半'],c7=calc(E.filter(e=>e.p7));
- return`<h1>${esc(m.opp)}戦 レポート</h1><p class="sub">${esc(m.date.replace(/-/g,'/'))}　${esc(m.comp||'')}</p>${E.length?`<div class="kpi rk" style="margin-top:14px">${[['セーブ率',pct(c.w,c.n)],['セーブ',c.w],['失点',c.n-c.w],['枠外',E.length-c.n],...F.map((x,i)=>{const q=calc(x);return[N[i]+' '+q.w+'/'+q.n,q.n?pct(q.w,q.n):'―']})].map(([l,v])=>`<div><b class="n">${v}</b><span>${l}</span></div>`).join('')}</div>
+ ${f.m?'':`<section><h2>試合ごと</h2>${bars(X.slice().reverse().map(m=>[day(m.date)+' '+m.opp,E.filter(e=>m.ev[e.id]),m.id]),'rep')}<p class="sub">押すと、その試合のレポートが開きます。</p></section>`}</div>`:Z.length?`${enote(Z).replace('上の','')}<div class="two"><section><h2>シュートエリア</h2>${court(Z)}<p class="sub">× 失点</p></section><section><h2>エリアとコースのつながり</h2>${link(Z)}${LKEY}</section></div>`:`<p class="empty">${A.length?'この条件の記録はまだありません。':'試合の記録を入れると、状況・エリア・コース・選手ごとのセーブ率がここに出ます。'}</p>`}`},
+rep(){const m=cur();if(!m)return'<p class="empty">この試合は見つかりません。</p>';const E0=evs(m),E=live(E0),Z=empt(E0),c=calc(E),F=[1,2].map(h=>E.filter(e=>(e.h>1?2:1)===h)),N=['前半','後半'],c7=calc(E.filter(e=>e.p7));
+ return`<h1>${esc(m.opp)}戦 レポート</h1><p class="sub">${esc(m.date.replace(/-/g,'/'))}　${esc(m.comp||'')}</p>${E0.length?`<div class="kpi rk" style="margin-top:14px">${[['セーブ率',pct(c.w,c.n)],['セーブ',c.w],['失点',c.n-c.w],['枠外',E.length-c.n],...F.map((x,i)=>{const q=calc(x);return[N[i]+' '+q.w+'/'+q.n,q.n?pct(q.w,q.n):'―']})].map(([l,v])=>`<div><b class="n">${v}</b><span>${l}</span></div>`).join('')}</div>${enote(Z)}
  ${c.n?`<div class="rep"><section><h2>シュートと失点の経過</h2>${flow(E)}</section><section><h2>5本ごとのセーブ</h2>${fives(E)}</section>
  <section><h2>状況</h2>${split(SI.map((x,i)=>[x,e=>sit(e)===i]),E)}<h2>ポジション</h2>${split(POS.map(p=>[p,e=>e.sp===p]),E)}${KEY2}</section><section><h2>シュートエリア</h2>${split(AR.map((x,i)=>[x,e=>area(e)===i]),E)}${KEY2}</section>`:'<div class="rep">'}
  ${F.map((x,i)=>x.length?`<section><h2>${N[i]}　エリアとコース</h2>${counts(x)}<p class="sub">セーブ/枠内の本数。色が明るいほどセーブ率が高い。</p></section>`:'').join('')}
@@ -174,7 +175,7 @@ half(){const m=cur();m.h=m.h>1?1:2;save('matches',m.id,m);draw()},
 xy(v,b,ev){const q=pt(b,ev);delete D.p7;D.x=Math.round(lim(q.x,0,200));D.y=Math.round(lim(q.y,0,128));draw()},
 gp(v,b,ev){const q=pt(b,ev),x=(q.x-18)/264,y=(q.y-18)/162;D.gx=Math.round(x*1000)/1000;D.gy=Math.round(Math.min(y,1)*1000)/1000;delete D.z;delete D.o;if(y<-.02)D.o=1;else if(x<-.02)D.o=0;else if(x>1.02)D.o=2;else{D.gx=lim(D.gx,.01,.99);D.gy=lim(D.gy,.01,.99);D.z=zone(D)}draw()},
 pk(){if(!pk){UI.y=scrollY;pk=true;draw();scrollTo(0,0)}else back()},
-sit(v){delete D.mi;delete D.nm;delete D.f;delete D.p7;if(v==='1')D.f=0;if(v==='2'){D.f=0;D.mi=D.nm=1}if(v==='3'){D.p7=1;delete D.x;delete D.y}draw()},
+sit(v){delete D.mi;delete D.nm;delete D.f;delete D.p7;delete D.en;if(v==='4')D.en=1;if(v==='1')D.f=0;if(v==='2'){D.f=0;D.mi=D.nm=1}if(v==='3'){D.p7=1;delete D.x;delete D.y}draw()},
 who(v){const p=team(cur().opp).find(p=>p.n===+v);if(D.sn===p.n){delete D.sn;delete D.sm;delete D.sp}else{D.sn=p.n;D.sm=p.m;D.sp=p.p}back()},
 pos(v){D.sp===v?delete D.sp:D.sp=v;back()},
 res(k){const m=cur(),e={...D,k};if(k!=='gout'&&e.o!=null){delete e.o;e.gx=lim(e.gx,.01,.99);e.gy=lim(e.gy,.01,.99);e.z=zone(e)}if(k==='gout'&&e.z!=null){delete e.z;delete e.gx;delete e.gy}
