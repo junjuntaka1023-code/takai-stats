@@ -127,11 +127,11 @@ stats(){const f=UI.f,M=ms(),X=M.filter(m=>!f.m||m.id===f.m),A=X.flatMap(m=>evs(m
  ${f.m?'':`<section><h2>試合ごと</h2>${bars(X.slice().reverse().map(m=>[day(m.date)+' '+m.opp,E.filter(e=>m.ev[e.id])]))}</section>`}</div>`:`<p class="empty">${A.length?'この条件の記録はまだありません。':'試合の記録を入れると、状況・エリア・コース・選手ごとのセーブ率がここに出ます。'}</p>`}`},
 me(){let b='';try{b=localStorage.getItem('takai-bak')||''}catch(e){}return`<h1>データ</h1><p class="sub">記録はこの端末の中だけにあります。バックアップは、読み込むと元に戻せます。機種変更のときも使います。CSVはExcelで開けます。</p><p style="margin:12px 0">最後のバックアップ：${esc(b||'まだありません')}</p><div class="row"><button class="pri" data-a="bak">バックアップを書き出す</button><label class="btn">バックアップを読み込む<input id="rf" type="file" accept=".json,application/json" hidden></label><button data-a="csv">CSVを書き出す</button></div><p id="ms" role="status" class="sub" style="margin-top:12px"></p>`}};
 let wl=null;const awake=async on=>{try{if(on&&!wl){wl=await navigator.wakeLock.request('screen');wl.addEventListener('release',()=>wl=null)}else if(!on&&wl){await wl.release();wl=null}}catch(e){wl=null}};
-function draw(){let[r]=route();if(r==='match'){location.replace('#in-'+route()[1]);return}if(!V[r])r='home';$('top').innerHTML='';$('main').innerHTML=V[r]();document.body.className=r==='in'?'inp':'';awake(r==='in');
+function draw(){let[r]=route();if(r==='match'){location.replace('#in-'+route()[1]);return}if(!V[r])r='home';$('top').innerHTML='';$('main').innerHTML=V[r]();bindTap();document.body.className=r==='in'?'inp':'';awake(r==='in');
  document.querySelectorAll('nav a').forEach(a=>a.getAttribute('href')==='#'+({log:'home',new:'home',in:'home'}[r]||r)?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));flash=false}
 /* ---------- 操作 ---------- */
 const sure=b=>{if(b.dataset.s)return true;const t=b.textContent;b.dataset.s=1;b.textContent='もう一度押すと削除';setTimeout(()=>{if(b.isConnected){delete b.dataset.s;b.textContent=t}},4000);return false};
-const say=t=>{if($('ms'))$('ms').textContent=t},pt=(svg,ev)=>{const p=svg.createSVGPoint();p.x=ev.clientX;p.y=ev.clientY;return p.matrixTransform(svg.getScreenCTM().inverse())},lim=(x,a,b)=>Math.max(a,Math.min(b,x));
+const say=t=>{if($('ms'))$('ms').textContent=t},pt=(svg,ev)=>{const b=svg.getBoundingClientRect(),[x,y,w,h]=svg.getAttribute('viewBox').split(/[ ,]+/).map(Number),k=Math.min(b.width/w,b.height/h);return{x:x+(ev.clientX-b.left-(b.width-w*k)/2)/k,y:y+(ev.clientY-b.top-(b.height-h*k)/2)/k}},lim=(x,a,b)=>Math.max(a,Math.min(b,x));
 async function dl(name,data){try{const f=new File([data],name,{type:name.endsWith('csv')?'text/csv':'application/json'});if(navigator.canShare?.({files:[f]}))await navigator.share({files:[f]});else{const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),9000)}return true}catch(e){if(e?.name!=='AbortError')say('書き出せませんでした。もう一度お試しください。');return false}}
 const zone=e=>Math.min(2,e.gx*3|0)+3*Math.min(2,e.gy*3|0);
 const back=()=>{pk=false;draw();scrollTo(0,UI.y||0)};
@@ -155,7 +155,13 @@ mdel(v,b){if(!sure(b))return;save('matches',route()[1],null);location.hash='home
 ana(){UI.f={m:route()[1]};location.hash='stats'},pick(v){UI.f.w=UI.f.w===v?'':v;draw();scrollTo(0,0)},
 async bak(){if(await dl('takai-stats-backup-'+today()+'.json',JSON.stringify(S))){try{localStorage.setItem('takai-bak',today())}catch(e){}draw();say('書き出しました。iPhoneは「ファイルに保存」を選ぶと残せます。')}},
 csv(){const q=x=>'"'+String(x??'').replace(/^[=+\-@]/,"'$&").replace(/"/g,'""')+'"',L=[['日付','相手','前後半','結果','状況','エリア','コース','ポジション','背番号','名前','コース横(%)','コース縦(%)']],p=x=>x!=null?Math.round(x*100):'';ms().reverse().forEach(m=>evs(m).forEach(e=>L.push([m.date,m.opp,e.h>1?'後半':'前半',R[e.k],SI[sit(e)],AR[area(e)],e.z!=null?CO[e.z]:OUT[e.o],e.sp,e.sn,e.sm,p(e.gx),p(e.gy)])));dl('takai-stats.csv','\ufeff'+L.map(r=>r.map(q).join(',')).join('\r\n'))}};
-addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b)A[b.dataset.a](b.dataset.v,b,e)});
+let tp=null;
+const bindTap=()=>document.querySelectorAll('svg[data-a]').forEach(v=>{
+ v.addEventListener('pointerdown',e=>{tp=e.isPrimary?{x:e.clientX,y:e.clientY}:null});
+ v.addEventListener('pointercancel',()=>{tp=null});
+ v.addEventListener('pointerup',e=>{const p=tp;tp=null;if(p&&Math.hypot(e.clientX-p.x,e.clientY-p.y)<16)A[v.getAttribute('data-a')](null,v,e)});
+});
+addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b&&b.tagName.toLowerCase()!=='svg')A[b.dataset.a](b.dataset.v,b,e)});
 addEventListener('change',e=>{const t=e.target,d=t.dataset;if(d.m){const m=cur();if(!t.value)return;m[d.m]=t.value;save('matches',m.id,m);draw()}if(d.f){UI.f[d.f]=t.value;if(d.f==='m')UI.f.w='';draw()}
  if(t.id==='rf'&&t.files[0])t.files[0].text().then(x=>{const o=JSON.parse(x);if(!o.matches||typeof o.matches!=='object')throw 0;let n=0;for(const c of['matches','plays','profile'])for(const i in o[c]||{})if(/^[a-z0-9]+$/i.test(i)&&(c!=='matches'||typeof o[c][i].date==='string')){if(c!=='profile')o[c][i].id=i;S[c][i]=o[c][i];if(c==='matches')n++}keep();draw();say(n+'試合を読み込みました。')}).catch(()=>say('このファイルは読み込めませんでした。'))});
 addEventListener('hashchange',()=>{if(route()[0]!=='in'){ed=null;D={}}pk=false;draw();scrollTo(0,0)});
